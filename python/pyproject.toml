@@ -1,0 +1,15 @@
+[project]
+name = "dotnet-mcp-icl"
+version = "0.1.0"
+description = "FastMCP server serving C# / .NET 10 few-shot patterns from LanceDB"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    # The FastMCP `from mcp.server.fastmcp import FastMCP` import lives on the v1
+    # SDK line. The 2.x SDK renamed it to `MCPServer` (breaking), so pin `<2`.
+    "mcp[cli]>=1.0.0,<2",
+    "lancedb>=0.17.0",
+    "pydantic>=2.7.0",
+    "pyarrow>=15.0.0",
+]
+

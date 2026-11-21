@@ -1,0 +1,9 @@
+# Generated artifacts — each sub-project handles its own build outputs.
+python/__pycache__/
+python/*.egg-info/
+python/.venv/
+dotnet/bin/
+dotnet/obj/
+dotnet/publish/
+dotnet/data/lancedb/
+dotnet/data/*.db

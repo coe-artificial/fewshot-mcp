@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/FewShot.Core/FewShot.Core.csproj" />
+    <Project Path="src/FewShot.DbCreate/FewShot.DbCreate.csproj" />
+    <Project Path="src/FewShot.Standalone/FewShot.Standalone.csproj" />
+    <Project Path="src/FewShot.Server/FewShot.Server.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/FewShot.Tests/FewShot.Tests.csproj" />
+  </Folder>
+</Solution>

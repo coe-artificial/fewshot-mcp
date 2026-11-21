@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="FewShot MCP — a lightweight Model Context Protocol server that serves pre-generated few-shot coding patterns into an autonomous coding agent's working memory.">
+  <title>FewShot MCP — Documentation</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23D92626' stroke-width='2'%3E%3Crect x='3' y='3' width='18' height='18' rx='2'/%3E%3Cline x1='9' y1='3' x2='9' y2='21'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Variable:wght@400..600&family=JetBrains+Mono+Variable:wght@400..600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            canvas: '#F7F7F8',
+            surface: '#FFFFFF',
+            'surface-2': '#EFEFF2',
+            ink: '#111318',
+            slate: '#525866',
+            muted: '#8C93A0',
+            line: '#D4D7DF',
+            border: '#E2E4E9',
+            signal: '#D92626',
+          },
+          fontFamily: {
+            sans: ['"Inter Variable"', 'Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono Variable"', '"JetBrains Mono"', 'ui-monospace', '"SFMono-Regular"', 'monospace'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    html { scroll-behavior: smooth; scroll-padding-top: 4.5rem; }
+    body { background: var(--color-canvas); color: var(--color-ink); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
+    ::selection { background: rgba(217, 38, 38, 0.08); }
+    h1, h2, h3 { letter-spacing: -0.025em; }
+    @keyframes status-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+    .status-dot { animation: status-pulse 2.4s ease-in-out infinite; }
+    @keyframes packet-flow { from { stroke-dashoffset: 0; } to { stroke-dashoffset: -24; } }
+    .edge-flow { stroke-dasharray: 6 6; animation: packet-flow 1.2s linear infinite; }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .status-dot, .edge-flow { animation: none; } }
+  </style>
+</head>
+<body class="bg-canvas text-ink">
+
+<!-- Header -->
+<header class="sticky top-0 z-50 border-b border-border bg-canvas/95 backdrop-blur-[2px]">
+  <div class="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-5 sm:px-8">
+    <a href="#top" class="flex items-center gap-3">
+      <span class="font-mono text-[11px] font-medium tracking-tight text-ink sm:text-xs">
+        FEWSHOT // MCP-DOCS
+      </span>
+      <span class="hidden items-center gap-1.5 border border-border bg-surface px-2 py-0.5 font-mono text-[10px] text-slate sm:flex">
+        <span class="status-dot inline-block size-1.5 rounded-full bg-signal" aria-hidden="true"></span>
+        ONLINE · 127.0.0.1
+      </span>
+    </a>
+    <nav class="flex items-center gap-1 sm:gap-2" aria-label="Sections">
+      <a href="#architecture" class="hidden px-2 py-1 text-[11px] text-slate transition-colors hover:text-ink md:block md:text-xs">Architecture</a>
+      <a href="#implementations" class="hidden px-2 py-1 text-[11px] text-slate transition-colors hover:text-ink md:block md:text-xs">Stacks</a>
+      <a href="#oh-my-pi" class="hidden px-2 py-1 text-[11px] text-slate transition-colors hover:text-ink md:block md:text-xs">oh-my-pi</a>
+      <a href="#routing" class="hidden px-2 py-1 text-[11px] text-slate transition-colors hover:text-ink md:block md:text-xs">Routing</a>
+      <a href="#installation" class="hidden px-2 py-1 text-[11px] text-slate transition-colors hover:text-ink md:block md:text-xs">Install</a>
+      <a href="#search" class="hidden px-2 py-1 text-[11px] text-slate transition-colors hover:text-ink md:block md:text-xs">Search</a>
+    </nav>
+  </div>
+</header>
+
+<section id="top" class="border-b border-border">
+  <div class="mx-auto max-w-6xl px-5 pb-16 pt-16 sm:px-8 sm:pt-24">
+
+    <p class="font-mono text-[11px] text-muted">v1.0 · MCP Server · Multi-Language</p>
+    <h1 class="mt-6 max-w-3xl text-4xl font-semibold leading-[1.05] text-ink sm:text-6xl">
+      Few-Shot Patterns<br>
+      for <span class="text-signal">Autonomous Agents</span>
+    </h1>
+    <p class="mt-6 max-w-2xl text-base leading-relaxed text-slate sm:text-lg">
+      A lightweight Model Context Protocol server that serves pre-generated few-shot coding patterns into an agent's working memory, retrieved at query time from an embedded search index.
+    </p>
+
+    <!-- Thesis note -->
+    <div class="mt-10 border border-border bg-surface">
+      <div class="border-b border-border px-5 py-2.5">
+        <span class="font-mono text-[10px] text-signal">PROPOSITION</span>
+      </div>
+      <div class="px-5 py-5">
+        <p class="max-w-3xl text-[15px] leading-relaxed text-ink">
+          An agent should never guess at library APIs. FewShot MCP injects <strong class="font-semibold">compile-referenced reference patterns</strong> — BCL methods, language innovations, performance idioms — into the agent's context before any code is written, so it builds on proven scaffolds instead of hallucinated signatures.
+        </p>
+        <div class="mt-5 grid grid-cols-2 gap-px border border-border bg-border sm:grid-cols-4">
+          <div class="bg-surface px-4 py-3">
+            <p class="font-mono text-[10px] text-muted">Languages</p>
+            <p class="mt-1 text-lg font-semibold text-ink">3</p>
+          </div>
+          <div class="bg-surface px-4 py-3">
+            <p class="font-mono text-[10px] text-muted">Search Engine</p>
+            <p class="mt-1 text-lg font-semibold text-ink">BM25</p>
+          </div>
+          <div class="bg-surface px-4 py-3">
+            <p class="font-mono text-[10px] text-muted">Database</p>
+            <p class="mt-1 text-lg font-semibold text-ink">SQLite / LanceDB</p>
+          </div>
+          <div class="bg-surface px-4 py-3">
+            <p class="font-mono text-[10px] text-muted">Protocol</p>
+            <p class="mt-1 text-lg font-semibold text-ink">MCP / STDIO</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Architecture diagram -->
+    <div class="mt-14">
+      <div class="mb-4 flex items-baseline justify-between gap-4">
+        <h2 class="font-mono text-xs text-muted">FIGURE 01 — SYSTEM ARCHITECTURE</h2>
+        <p class="hidden font-mono text-[10px] text-muted sm:block">Agent → Server → Index → Corpus</p>
+      </div>
+      <div class="border border-border bg-surface-2 p-3 sm:p-6">
+        <svg viewBox="0 0 700 380" xmlns="http://www.w3.org/2000/svg" width="100%" height="auto" style="background:#FFFFFF;border-radius:6px;">
+          <!-- Agent -->
+          <rect x="175" y="16" width="350" height="62" rx="6" fill="#FFFFFF" stroke="#D92626" stroke-width="2"/>
+          <text x="350" y="42" text-anchor="middle" font-family="'JetBrains Mono Variable',monospace" font-size="15" font-weight="600" fill="#111318">Autonomous Coding Agent</text>
+          <text x="350" y="62" text-anchor="middle" font-family="'JetBrains Mono Variable',monospace" font-size="11" fill="#8C93A0">Claude · GitHub Copilot · any MCP client</text>
+          <!-- Arrow from Agent center (350) to Server top-center (200) -->
+          <line x1="350" y1="78" x2="200" y2="130" stroke="#D92626" stroke-width="2" stroke-linecap="round"/>
+          <!-- Arrowhead pointing at server top-center -->
+          <polygon points="210,120 196,128 204,132" fill="#D92626"/>
+          <text x="290" y="100" text-anchor="middle" font-family="'JetBrains Mono Variable',monospace" font-size="10" fill="#D92626" font-style="italic">calls tool / MCP method</text>
+          <!-- Server -->
+          <rect x="60" y="130" width="280" height="90" rx="6" fill="#FFFFFF" stroke="#D92626" stroke-width="2"/>
+          <text x="200" y="158" text-anchor="middle" font-family="'JetBrains Mono Variable',monospace" font-size="16" font-weight="600" fill="#D92626">FewShotMCP Server</text>
+          <text x="200" y="178" text-anchor="middle" font-family="'JetBrains Mono Variable',monospace" font-size="12" fill="#111318">STDIO · JSON-RPC 2.0</text>
+          <text x="200" y="196" text-anchor="middle" font-family="'JetBrains Mono Variable',monospace" font-size="11" fill="#8C93A0">FastMCP (Python) or custom C# server</text>
+          <!-- Arrow right -->
+          <line x1="340" y1="175" x2="420" y2="175" stroke="#D92626" stroke-width="2" stroke-linecap="round"/>
+          <polygon points="416,170 426,175 416,180" fill="#D92626"/>
+          <text x="380" y="168" text-anchor="middle" font-family="'JetBrains Mono Variable',monospace" font-size="10" fill="#D92626" font-style="italic">BM25 query</text>
+          <!-- Search Index -->
+          <rect x="425" y="130" width="250" height="90" rx="6" fill="#FFFFFF" stroke="#D4D7DF" stroke-width="1.5"/>
+          <text x="550" y="158" text-anchor="middle" font-family="'JetBrains Mono Variable',monospace" font-size="15" font-weight="600" fill="#111318">Embedded Search Index</text>
+          <text x="550" y="178" text-anchor="middle" font-family="'JetBrains Mono Variable',monospace" font-size="12" fill="#111318">SQLite FTS5 (.NET) · Tantivy (Python)</text>
+          <text x="550" y="196" text-anchor="middle" font-family="'JetBrains Mono Variable',monospace" font-size="11" fill="#8C93A0">BM25 ranking · Porter stemming · Dedup</text>
+          <!-- Arrow down to dataset -->
+          <line x1="200" y1="220" x2="200" y2="262" stroke="#D92626" stroke-width="2" stroke-linecap="round"/>
+          <polygon points="195,258 200,268 205,258" fill="#D92626"/>
+          <!-- Dataset -->
+          <rect x="60" y="272" width="615" height="96" rx="6" fill="#FFFFFF" stroke="#D4D7DF" stroke-width="1.5"/>
+          <text x="367" y="298" text-anchor="middle" font-family="'JetBrains Mono Variable',monospace" font-size="15" font-weight="600" fill="#111318">Raw Pattern Corpus (.jsonl source files)</text>
+          <line x1="265" y1="306" x2="265" y2="360" stroke="#E2E4E9" stroke-width="1"/>
+          <line x1="470" y1="306" x2="470" y2="360" stroke="#E2E4E9" stroke-width="1"/>
+          <text x="162" y="328" text-anchor="middle" font-family="'JetBrains Mono Variable',monospace" font-size="12" font-weight="600" fill="#D92626">.NET</text>
+          <text x="162" y="348" text-anchor="middle" font-family="'JetBrains Mono Variable',monospace" font-size="11" fill="#8C93A0">dotnet-patterns.jsonl</text>
+          <text x="367" y="328" text-anchor="middle" font-family="'JetBrains Mono Variable',monospace" font-size="12" font-weight="600" fill="#D92626">Python</text>
+          <text x="367" y="348" text-anchor="middle" font-family="'JetBrains Mono Variable',monospace" font-size="11" fill="#8C93A0">python-patterns.jsonl</text>
+          <text x="572" y="328" text-anchor="middle" font-family="'JetBrains Mono Variable',monospace" font-size="12" font-weight="600" fill="#D92626">TypeScript</text>
+          <text x="572" y="348" text-anchor="middle" font-family="'JetBrains Mono Variable',monospace" font-size="11" fill="#8C93A0">typescript-patterns.jsonl</text>
+          <!-- Dashed arrow -->
+          <path d="M 550,220 L 550,260 L 367,260 L 367,270" stroke="#8C93A0" stroke-width="1.5" fill="none" stroke-dasharray="5,3" stroke-linecap="round" stroke-linejoin="round"/>
+          <polygon points="363,266 367,274 371,266" fill="#8C93A0"/>
+          <text x="470" y="256" text-anchor="middle" font-family="'JetBrains Mono Variable',monospace" font-size="10" fill="#8C93A0" font-style="italic">build index from</text>
+        </svg>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Implementations section -->
+<section id="implementations" class="border-b border-border">
+  <div class="mx-auto max-w-6xl px-5 py-16 sm:px-8 sm:py-24">
+    <p class="font-mono text-[11px] text-signal">02 · IMPLEMENTATIONS</p>
+    <h2 class="mt-4 max-w-2xl text-3xl font-semibold text-ink sm:text-4xl">Two Stacks, Same Search</h2>
+    <p class="mt-5 max-w-3xl text-base leading-relaxed text-slate">
+      Both implementations serve the same protocol, the same language routing, and the same search pipeline — just built on different embedded databases.
+    </p>
+
+    <div class="mt-10 grid gap-px border border-border bg-border sm:grid-cols-2">
+      <!-- .NET card -->
+      <article class="flex flex-col bg-surface p-5 sm:p-6">
+        <div class="flex items-baseline justify-between gap-4">
+          <h3 class="font-mono text-[11px] tracking-[0.12em] text-ink">01 · .NET</h3>
+          <span class="font-mono text-[10px] text-muted">C# 12 · .NET 10</span>
+        </div>
+        <div class="mt-4 space-y-3">
+          <p class="m-0 text-sm leading-relaxed text-slate">Pure C# using <code class="font-mono text-[12px]">Microsoft.Data.Sqlite 10.0.14</code> with SQLite FTS5 and Porter stemming. Three published apps ship per deployment.</p>
+        </div>
+        <ul class="mt-5 mb-0 flex list-none flex-col gap-0 border-t border-border p-0">
+          <li class="flex items-baseline justify-between gap-4 border-t border-border/60 py-1.5 font-mono text-[10.5px]">
+            <span class="shrink-0 text-ink">FewShot.Server</span>
+            <span class="text-right text-muted">MCP JSON-RPC 2.0</span>
+          </li>
+          <li class="flex items-baseline justify-between gap-4 border-t border-border/60 py-1.5 font-mono text-[10.5px]">
+            <span class="shrink-0 text-ink">FewShot.Standalone</span>
+            <span class="text-right text-muted">CLI query runner</span>
+          </li>
+          <li class="flex items-baseline justify-between gap-4 border-t border-border/60 py-1.5 font-mono text-[10.5px]">
+            <span class="shrink-0 text-ink">FewShot.DbCreate</span>
+            <span class="text-right text-muted">Build SQLite from JSONL</span>
+          </li>
+          <li class="flex items-baseline justify-between gap-4 border-t border-border/60 py-1.5 font-mono text-[10.5px]">
+            <span class="text-muted">└ Search</span>
+            <span class="text-right text-muted">SQLite FTS5 · BM25</span>
+          </li>
+          <li class="flex items-baseline justify-between gap-4 border-t border-border/60 py-1.5 font-mono text-[10.5px]">
+            <span class="text-muted">└ DB</span>
+            <span class="text-right text-muted">3× .db files (copy-on-deploy)</span>
+          </li>
+        </ul>
+      </article>
+      <!-- Python card -->
+      <article class="flex flex-col bg-surface p-5 sm:p-6">
+        <div class="flex items-baseline justify-between gap-4">
+          <h3 class="font-mono text-[11px] tracking-[0.12em] text-ink">02 · PYTHON</h3>
+          <span class="font-mono text-[10px] text-muted">Python 3.12+ · uv</span>
+        </div>
+        <div class="mt-4 space-y-3">
+          <p class="m-0 text-sm leading-relaxed text-slate">Managed via <code class="font-mono text-[12px]">uv</code>. Uses <code class="font-mono text-[12px]">FastMCP v1</code> for the protocol and <code class="font-mono text-[12px]">lancedb ≥ 0.17</code> (Tantivy FTS) for search. Single venv, three scripts.</p>
+        </div>
+        <ul class="mt-5 mb-0 flex list-none flex-col gap-0 border-t border-border p-0">
+          <li class="flex items-baseline justify-between gap-4 border-t border-border/60 py-1.5 font-mono text-[10.5px]">
+            <span class="shrink-0 text-ink">server.py</span>
+            <span class="text-right text-muted">FastMCP STDIO</span>
+          </li>
+          <li class="flex items-baseline justify-between gap-4 border-t border-border/60 py-1.5 font-mono text-[10.5px]">
+            <span class="shrink-0 text-ink">standalone.py</span>
+            <span class="text-right text-muted">CLI query runner</span>
+          </li>
+          <li class="flex items-baseline justify-between gap-4 border-t border-border/60 py-1.5 font-mono text-[10.5px]">
+            <span class="shrink-0 text-ink">dbcreate.py</span>
+            <span class="text-right text-muted">Build LanceDB from JSONL</span>
+          </li>
+          <li class="flex items-baseline justify-between gap-4 border-t border-border/60 py-1.5 font-mono text-[10.5px]">
+            <span class="text-muted">└ Search</span>
+            <span class="text-right text-muted">Tantivy FTS · BM25</span>
+          </li>
+          <li class="flex items-baseline justify-between gap-4 border-t border-border/60 py-1.5 font-mono text-[10.5px]">
+            <span class="text-muted">└ DB</span>
+            <span class="text-right text-muted">3× .lance directories</span>
+          </li>
+        </ul>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- oh-my-pi section -->
+<section id="oh-my-pi" class="border-b border-border">
+  <div class="mx-auto max-w-6xl px-5 py-16 sm:px-8 sm:py-24">
+    <p class="font-mono text-[11px] text-signal">03 · OH-MY-PI INTEGRATION</p>
+    <h2 class="mt-4 max-w-2xl text-3xl font-semibold text-ink sm:text-4xl">Deep Agent Integration</h2>
+    <p class="mt-5 max-w-3xl text-base leading-relaxed text-slate">
+      <a href="https://omp.sh" target="_blank" rel="noreferrer" class="text-signal underline decoration-signal/30 underline-offset-4 hover:decoration-signal">oh-my-pi</a> is an autonomous coding agent framework that uses custom tools and declarative rules. FewShot MCP integrates as a <strong class="font-semibold text-ink">custom tool</strong> with <strong class="font-semibold text-ink">enforcement rules</strong> that fire during the thinking phase.
+    </p>
+
+    <div class="mt-12 overflow-x-auto border border-border bg-surface">
+      <table class="w-full min-w-[640px] border-collapse text-left">
+        <thead>
+          <tr class="border-b border-border bg-canvas">
+            <th class="border-r border-border px-4 py-3 font-mono text-[10px] tracking-wider text-muted font-normal">PATH</th>
+            <th class="border-r border-border px-4 py-3 font-mono text-[10px] tracking-wider text-muted font-normal">TYPE</th>
+            <th class="px-4 py-3 font-mono text-[10px] tracking-wider text-muted font-normal">PURPOSE</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="border-b border-border">
+            <td class="border-r border-border px-4 py-3 font-mono text-[12px] text-ink">.omp/agent/tools/<br>&nbsp;&nbsp;fewshot-wrapper.ts</td>
+            <td class="border-r border-border px-4 py-3 font-mono text-[11px] text-slate">Custom Tool</td>
+            <td class="px-4 py-3 font-mono text-[11px] text-slate">Factory module that spawns FewShot.Standalone.exe with --json payload</td>
+          </tr>
+          <tr class="border-b border-border">
+            <td class="border-r border-border px-4 py-3 font-mono text-[12px] text-ink">.omp/agent/rules/<br>&nbsp;&nbsp;suggest-dotnet-pattern.md</td>
+            <td class="border-r border-border px-4 py-3 font-mono text-[11px] text-slate">Thinking Rule</td>
+            <td class="px-4 py-3 font-mono text-[11px] text-slate">Fires when C# / .NET code detected — prompts agent to query patterns</td>
+          </tr>
+          <tr class="border-b border-border">
+            <td class="border-r border-border px-4 py-3 font-mono text-[12px] text-ink">.omp/agent/rules/<br>&nbsp;&nbsp;suggest-python-patterns.md</td>
+            <td class="border-r border-border px-4 py-3 font-mono text-[11px] text-slate">Thinking Rule</td>
+            <td class="px-4 py-3 font-mono text-[11px] text-slate">Fires when Python code detected</td>
+          </tr>
+          <tr class="border-b border-border">
+            <td class="border-r border-border px-4 py-3 font-mono text-[12px] text-ink">.omp/agent/rules/<br>&nbsp;&nbsp;suggest-typescript-pattern.md</td>
+            <td class="border-r border-border px-4 py-3 font-mono text-[11px] text-slate">Thinking Rule</td>
+            <td class="px-4 py-3 font-mono text-[11px] text-slate">Fires when TypeScript / Angular code detected</td>
+          </tr>
+          <tr>
+            <td class="border-r border-border px-4 py-3 font-mono text-[12px] text-ink">.omp/FewShot/<br>&nbsp;&nbsp;FewShot.Standalone.exe</td>
+            <td class="border-r border-border px-4 py-3 font-mono text-[11px] text-slate">Standalone App</td>
+            <td class="px-4 py-3 font-mono text-[11px] text-slate">Copied at install; contains executable + databases</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Daily driver note -->
+    <div class="mt-12 border-l-2 border-signal bg-signal-ghost px-6 py-5">
+      <p class="font-mono text-[10px] text-signal">DAILY DRIVER</p>
+      <p class="mt-3 max-w-3xl text-sm leading-relaxed text-ink">
+        The three rules carry <code class="font-mono text-[11px]">scope: [thinking]</code>, meaning they fire during the agent's reasoning phase — <strong class="font-semibold">before any code is written</strong>. Each rule uses a regex <code class="font-mono text-[11px]">condition</code> that matches language-specific syntax (<code class="font-mono text-[11px]">using System</code>, <code class="font-mono text-[11px]">def </code>, <code class="font-mono text-[11px]">interface</code>) to trigger the pattern query automatically.
+      </p>
+    </div>
+
+    <!-- Wrapper flow -->
+    <h3 class="mt-16 font-mono text-xs text-muted">03.1 · HOW THE WRAPPER WORKS</h3>
+    <p class="mt-3 max-w-3xl text-base leading-relaxed text-slate">
+      The oh-my-pi wrapper is a factory function that receives the host API (<code class="font-mono text-[13px]">pi.zod</code>, <code class="font-mono text-[13px]">pi.arktype</code>, or <code class="font-mono text-[13px]">pi.typebox</code>) and returns a tool that spawns <code class="font-mono text-[13px]">FewShot.Standalone.exe</code> with a <code class="font-mono text-[13px]">--json</code> payload:
+    </p>
+    <div class="mt-6 overflow-x-auto border border-border bg-surface-2 p-4 sm:p-6">
+      <pre class="!m-0 !bg-transparent !p-0 font-mono text-[12px] leading-relaxed text-slate"><code>async execute(toolCallId, params, onUpdate, _ctx, signal) {
+  const payload = language
+    ? { keywords, language }
+    : { keywords };
+  const args = ['-b', DATA_DIR, '--json', JSON.stringify(payload)];
+  const result = await pi.exec(EXECUTABLE, args, { signal, cwd: pi.cwd });
+  // relay stdout to agent as text content block
+}</code></pre>
+    </div>
+  </div>
+</section>
+
+<!-- Routing section -->
+<section id="routing" class="border-b border-border">
+  <div class="mx-auto max-w-6xl px-5 py-16 sm:px-8 sm:py-24">
+    <p class="font-mono text-[11px] text-signal">04 · MULTI-LANGUAGE ROUTING</p>
+    <h2 class="mt-4 max-w-2xl text-3xl font-semibold text-ink sm:text-4xl">Language Selection</h2>
+    <p class="mt-5 max-w-3xl text-base leading-relaxed text-slate">
+      Routing rules are defined in a single canonical place per stack — <code class="font-mono text-[13px] text-ink">python/languages.py</code> and <code class="font-mono text-[13px] text-ink">dotnet/src/FewShot.Core/Routing/LanguageRouter.cs</code> — kept identical.
+    </p>
+
+    <div class="mt-10 overflow-x-auto border border-border bg-surface">
+      <table class="w-full min-w-[640px] border-collapse text-left">
+        <thead>
+          <tr class="border-b border-border bg-canvas">
+            <th class="border-r border-border px-4 py-3 font-mono text-[10px] tracking-wider text-muted font-normal">LANGUAGE</th>
+            <th class="border-r border-border px-4 py-3 font-mono text-[10px] tracking-wider text-muted font-normal">TOKEN</th>
+            <th class="border-r border-border px-4 py-3 font-mono text-[10px] tracking-wider text-muted font-normal">.NET DB</th>
+            <th class="px-4 py-3 font-mono text-[10px] tracking-wider text-muted font-normal">PYTHON DB</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="border-b border-border">
+            <td class="border-r border-border px-4 py-3 font-mono text-[12px] text-ink">.NET</td>
+            <td class="border-r border-border px-4 py-3 font-mono text-[11px] text-slate">.net, C#, .NET</td>
+            <td class="border-r border-border px-4 py-3 font-mono text-[11px] text-ink">dotnet.db</td>
+            <td class="px-4 py-3 font-mono text-[11px] text-ink">dotnet_patterns.lance</td>
+          </tr>
+          <tr class="border-b border-border">
+            <td class="border-r border-border px-4 py-3 font-mono text-[12px] text-ink">Python</td>
+            <td class="border-r border-border px-4 py-3 font-mono text-[11px] text-slate">python, py</td>
+            <td class="border-r border-border px-4 py-3 font-mono text-[11px] text-ink">python.db</td>
+            <td class="px-4 py-3 font-mono text-[11px] text-ink">python_patterns.lance</td>
+          </tr>
+          <tr>
+            <td class="border-r border-border px-4 py-3 font-mono text-[12px] text-ink">TypeScript</td>
+            <td class="border-r border-border px-4 py-3 font-mono text-[11px] text-slate">typescript, ts</td>
+            <td class="border-r border-border px-4 py-3 font-mono text-[11px] text-ink">typescript.db</td>
+            <td class="px-4 py-3 font-mono text-[11px] text-ink">typescript_patterns.lance</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="mt-6 max-w-3xl border-l-2 border-signal bg-signal-ghost px-6 py-4">
+      <p class="font-mono text-[10px] text-signal">FALLBACK</p>
+      <p class="mt-2 text-sm leading-relaxed text-ink">
+        Unrecognized values (<code class="font-mono text-[11px]">java</code>, <code class="font-mono text-[11px]">rust</code>) are <strong class="font-semibold">not an error</strong>. They silently fall through to keyword-only search across all databases. Default language is <code class="font-mono text-[11px]">.net</code>.
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- Installation section -->
+<section id="installation" class="border-b border-border">
+  <div class="mx-auto max-w-6xl px-5 py-16 sm:px-8 sm:py-24">
+    <p class="font-mono text-[11px] text-signal">05 · INSTALLATION</p>
+    <h2 class="mt-4 max-w-2xl text-3xl font-semibold text-ink sm:text-4xl">One Script, Zero Guesswork</h2>
+    <p class="mt-5 max-w-3xl text-base leading-relaxed text-slate">
+      Run <code class="font-mono text-[13px] text-ink">install.ps1</code> at the repository root. It walks through runtime selection, dataset download, build, database creation, and final wiring.
+    </p>
+
+    <div class="mt-6 overflow-x-auto border border-border bg-surface-2 p-4 sm:p-6">
+      <pre class="!m-0 !bg-transparent !p-0 font-mono text-[12px] leading-relaxed text-slate"><code># Interactive — pick runtime + mode
+powershell -ExecutionPolicy Bypass -File install.ps1
+
+# Non-interactive: .NET + oh-my-pi
+powershell -ExecutionPolicy Bypass -File install.ps1 -Mode net-ohmypi
+
+# Non-interactive: Python + MCP only
+powershell -ExecutionPolicy Bypass -File install.ps1 -Mode python-mcp</code></pre>
+    </div>
+
+    <h3 class="mt-16 font-mono text-xs text-muted">INSTALL MODES</h3>
+    <div class="mt-5 grid gap-px border border-border bg-border sm:grid-cols-4">
+      <div class="bg-surface p-5">
+        <p class="font-mono text-[10px] text-signal">net-mcp</p>
+        <p class="mt-2 text-sm text-slate">.NET build → DBs → MCP config printed</p>
+      </div>
+      <div class="bg-surface p-5">
+        <p class="font-mono text-[10px] text-signal">net-ohmypi</p>
+        <p class="mt-2 text-sm text-slate">.NET build → DBs → oh-my-pi tool + rules</p>
+      </div>
+      <div class="bg-surface p-5">
+        <p class="font-mono text-[10px] text-signal">python-mcp</p>
+        <p class="mt-2 text-sm text-slate">Python venv → DBs → MCP config printed</p>
+      </div>
+      <div class="bg-surface p-5">
+        <p class="font-mono text-[10px] text-signal">python-ohmypi</p>
+        <p class="mt-2 text-sm text-slate">Python venv → oh-my-pi wrapper + rules</p>
+      </div>
+    </div>
+
+    <h3 class="mt-16 font-mono text-xs text-muted">05.1 · MCP REGISTRATION</h3>
+    <p class="mt-3 max-w-3xl text-base leading-relaxed text-slate">
+      Register as a standard MCP server — the agent calls it via JSON-RPC over STDIO:
+    </p>
+
+    <div class="mt-6 grid gap-px border border-border bg-border sm:grid-cols-2">
+      <div class="bg-surface-2 p-5 sm:p-6">
+        <p class="font-mono text-[10px] text-signal">.NET SERVER</p>
+        <div class="mt-4 overflow-x-auto border border-border bg-surface-2 p-4">
+          <pre class="!m-0 !bg-transparent !p-0 font-mono text-[11px] leading-relaxed text-slate"><code>{
+  "mcpServers": {
+    "fewshot": {
+      "command": "C:/Projects/FewShotMCP/dotnet/publish/server/FewShot.Server.exe",
+      "args": [],
+      "env": {}
+    }
+  }
+}</code></pre>
+        </div>
+      </div>
+      <div class="bg-surface-2 p-5 sm:p-6">
+        <p class="font-mono text-[10px] text-signal">PYTHON SERVER</p>
+        <div class="mt-4 overflow-x-auto border border-border bg-surface-2 p-4">
+          <pre class="!m-0 !bg-transparent !p-0 font-mono text-[11px] leading-relaxed text-slate"><code>{
+  "mcpServers": {
+    "fewshot": {
+      "command": "uv",
+      "args": ["--directory", "C:/path/to/python", "run", "python", "server.py"],
+      "env": {}
+    }
+  }
+}</code></pre>
+        </div>
+      </div>
+    </div>
+
+    <h3 class="mt-16 font-mono text-xs text-muted">05.2 · TOOL PARAMETERS</h3>
+    <div class="mt-5 overflow-x-auto border border-border bg-surface">
+      <table class="w-full min-w-[640px] border-collapse text-left">
+        <thead>
+          <tr class="border-b border-border bg-canvas">
+            <th class="border-r border-border px-4 py-3 font-mono text-[10px] tracking-wider text-muted font-normal">PARAMETER</th>
+            <th class="border-r border-border px-4 py-3 font-mono text-[10px] tracking-wider text-muted font-normal">TYPE</th>
+            <th class="px-4 py-3 font-mono text-[10px] tracking-wider text-muted font-normal">DESCRIPTION</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="border-b border-border">
+            <td class="border-r border-border px-4 py-3 font-mono text-[12px] text-ink">keywords</td>
+            <td class="border-r border-border px-4 py-3 font-mono text-[11px] text-slate">string[]</td>
+            <td class="px-4 py-3 font-mono text-[11px] text-slate">Required. Technical core: <code class="font-mono text-[11px]">["HybridCache", "stampede"]</code></td>
+          </tr>
+          <tr>
+            <td class="border-r border-border px-4 py-3 font-mono text-[12px] text-ink">language</td>
+            <td class="border-r border-border px-4 py-3 font-mono text-[11px] text-slate">string (opt)</td>
+            <td class="px-4 py-3 font-mono text-[11px] text-slate">Target DB: <code class="font-mono text-[11px]">.net</code>, <code class="font-mono text-[11px]">python</code>, <code class="font-mono text-[11px]">typescript</code></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- Search engine section -->
+<section id="search" class="border-b border-border">
+  <div class="mx-auto max-w-6xl px-5 py-16 sm:px-8 sm:py-24">
+    <p class="font-mono text-[11px] text-signal">06 · SEARCH ENGINE</p>
+    <h2 class="mt-4 max-w-2xl text-3xl font-semibold text-ink sm:text-4xl">Three-Stage Retrieval</h2>
+    <p class="mt-5 max-w-3xl text-base leading-relaxed text-slate">
+      Every query passes through a pipeline designed to maximize relevance and eliminate duplicates.
+    </p>
+
+    <div class="mt-10 grid gap-px border border-border bg-border sm:grid-cols-3">
+      <!-- Stage 1 -->
+      <article class="flex flex-col bg-surface p-5 sm:p-6">
+        <h3 class="font-mono text-[11px] tracking-[0.12em] text-ink">STAGE 01 · DECOMPOSITION</h3>
+        <div class="mt-4 space-y-3">
+          <p class="m-0 text-sm leading-relaxed text-slate">Compound terms are split on <code class="font-mono text-[11px]">.</code>, <code class="font-mono text-[11px]">/</code>, <code class="font-mono text-[11px]">-</code>, <code class="font-mono text-[11px]">_</code> and PascalCase boundaries:</p>
+        </div>
+        <ul class="mt-5 mb-0 flex list-none flex-col gap-0 border-t border-border p-0">
+          <li class="flex items-baseline justify-between gap-4 border-t border-border/60 py-1.5 font-mono text-[10.5px]">
+            <span class="text-muted">└ input</span>
+            <span class="text-right text-muted">CommunityToolkit.Mvvm</span>
+          </li>
+          <li class="flex items-baseline justify-between gap-4 border-t border-border/60 py-1.5 font-mono text-[10.5px]">
+            <span class="text-muted">└ output</span>
+            <span class="text-right text-muted">["CommunityToolkit", "Mvvm", "Community", "Toolkit"]</span>
+          </li>
+        </ul>
+      </article>
+      <!-- Stage 2 -->
+      <article class="flex flex-col bg-surface p-5 sm:p-6">
+        <h3 class="font-mono text-[11px] tracking-[0.12em] text-ink">STAGE 02 · SELECTION</h3>
+        <div class="mt-4 space-y-3">
+          <p class="m-0 text-sm leading-relaxed text-slate">Two-tiered engine: <strong class="font-semibold text-ink">Tier 1</strong> runs high-precision <code class="font-mono text-[11px]">AND</code> queries for multi-keyword intent. <strong class="font-semibold text-ink">Tier 2</strong> falls back to weighted <code class="font-mono text-[11px]">OR</code> BM25 across all decomposed tokens.</p>
+        </div>
+        <ul class="mt-5 mb-0 flex list-none flex-col gap-0 border-t border-border p-0">
+          <li class="flex items-baseline justify-between gap-4 border-t border-border/60 py-1.5 font-mono text-[10.5px]">
+            <span class="text-muted">└ Tier 1</span>
+            <span class="text-right text-muted">AND · up to 4 terms</span>
+          </li>
+          <li class="flex items-baseline justify-between gap-4 border-t border-border/60 py-1.5 font-mono text-[10.5px]">
+            <span class="text-muted">└ Tier 2</span>
+            <span class="text-right text-muted">OR · 10× weight on keywords</span>
+          </li>
+        </ul>
+      </article>
+      <!-- Stage 3 -->
+      <article class="flex flex-col bg-surface p-5 sm:p-6">
+        <h3 class="font-mono text-[11px] tracking-[0.12em] text-ink">STAGE 03 · DEDUP</h3>
+        <div class="mt-4 space-y-3">
+          <p class="m-0 text-sm leading-relaxed text-slate">Template signatures are normalized — collapsing domain variations so every returned slot is a distinct architectural pattern. No eight identical copies of one pattern.</p>
+        </div>
+        <ul class="mt-5 mb-0 flex list-none flex-col gap-0 border-t border-border p-0">
+          <li class="flex items-baseline justify-between gap-4 border-t border-border/60 py-1.5 font-mono text-[10.5px]">
+            <span class="text-muted">└ normalize</span>
+            <span class="text-right text-muted">Collapse signature templates</span>
+          </li>
+          <li class="flex items-baseline justify-between gap-4 border-t border-border/60 py-1.5 font-mono text-[10.5px]">
+            <span class="text-muted">└ filter</span>
+            <span class="text-right text-muted">One pattern per slot</span>
+          </li>
+        </ul>
+      </article>
+    </div>
+
+    <!-- Stop words -->
+    <div class="mt-10 border border-border bg-surface">
+      <div class="border-b border-border px-5 py-2.5">
+        <span class="font-mono text-[10px] text-signal">STOP WORDS</span>
+      </div>
+      <div class="px-5 py-4">
+        <p class="font-mono text-[11px] text-slate">Low-signal tokens discarded during decomposition: <code class="font-mono text-[11px]">async</code>, <code class="font-mono text-[11px]">task</code>, <code class="font-mono text-[11px]">void</code>, <code class="font-mono text-[11px]">public</code>, <code class="font-mono text-[11px]">enter</code>, <code class="font-mono text-[11px]">exit</code>, <code class="font-mono text-[11px]">modifier</code></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Data model section -->
+<section id="data-model" class="border-b border-border">
+  <div class="mx-auto max-w-6xl px-5 py-16 sm:px-8 sm:py-24">
+    <p class="font-mono text-[11px] text-signal">07 · DATA MODEL</p>
+    <h2 class="mt-4 max-w-2xl text-3xl font-semibold text-ink sm:text-4xl">Pattern Schema</h2>
+    <p class="mt-5 max-w-3xl text-base leading-relaxed text-slate">
+      Each pattern in the dataset is a JSON object with two core fields:
+    </p>
+
+    <div class="mt-8 overflow-x-auto border border-border bg-surface">
+      <table class="w-full min-w-[640px] border-collapse text-left">
+        <thead>
+          <tr class="border-b border-border bg-canvas">
+            <th class="border-r border-border px-4 py-3 font-mono text-[10px] tracking-wider text-muted font-normal">FIELD</th>
+            <th class="border-r border-border px-4 py-3 font-mono text-[10px] tracking-wider text-muted font-normal">TYPE</th>
+            <th class="px-4 py-3 font-mono text-[10px] tracking-wider text-muted font-normal">DESCRIPTION</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="border-b border-border">
+            <td class="border-r border-border px-4 py-3 font-mono text-[12px] text-ink">keywords</td>
+            <td class="border-r border-border px-4 py-3 font-mono text-[11px] text-slate">string</td>
+            <td class="px-4 py-3 font-mono text-[11px] text-slate">Space-separated search tags (e.g. <code class="font-mono text-[11px]">HybridCache stampede DI</code>)</td>
+          </tr>
+          <tr>
+            <td class="border-r border-border px-4 py-3 font-mono text-[12px] text-ink">output</td>
+            <td class="border-r border-border px-4 py-3 font-mono text-[11px] text-slate">string</td>
+            <td class="px-4 py-3 font-mono text-[11px] text-slate">The pattern body — code sample + narrative explanation</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- Project layout section -->
+<section id="project-layout" class="border-b border-border">
+  <div class="mx-auto max-w-6xl px-5 py-16 sm:px-8 sm:py-24">
+    <p class="font-mono text-[11px] text-signal">08 · PROJECT LAYOUT</p>
+    <h2 class="mt-4 max-w-2xl text-3xl font-semibold text-ink sm:text-4xl">Source Tree</h2>
+
+    <div class="mt-6 overflow-x-auto border border-border bg-surface-2 p-4 sm:p-6">
+      <pre class="!m-0 !bg-transparent !p-0 font-mono text-[12px] leading-relaxed text-slate"><code>
+FewShotMCP/
+├── install.ps1            # Full installation wizard (8 steps)
+├── data/                  # Raw JSONL datasets (one per language)
+│   ├── dotnet-patterns.jsonl
+│   ├── python-patterns.jsonl
+│   └── typescript-patterns.jsonl
+├── dotnet/                # .NET 10 implementation
+│   ├── src/
+│   │   ├── FewShot.Core/          # FTS5, BM25, LanguageRouter, models
+│   │   ├── FewShot.Server/        # MCP JSON-RPC 2.0 server
+│   │   ├── FewShot.Standalone/    # CLI query runner
+│   │   └── FewShot.DbCreate/      # Build SQLite DB from JSONL
+│   ├── tests/FewShot.Tests/       # xUnit suite
+│   └── publish/           # Built apps + copied databases
+├── python/                # Python 3.12+ implementation
+│   ├── server.py                  # FastMCP STDIO server
+│   ├── standalone.py              # CLI query runner
+│   ├── dbcreate.py                # Build LanceDB from JSONL
+│   ├── languages.py               # Canonical multi-language routing
+│   └── tests/test_search.py       # Python test suite
+└── oh-my-pi/              # oh-my-pi integration assets
+    ├── fewshot-wrapper.ts           # Custom tool factory
+    ├── suggest-dotnet-pattern.md    # .NET thinking rule
+    ├── suggest-python-patterns.md   # Python thinking rule
+    └── suggest-typescript-pattern.md # TS thinking rule</code></pre>
+    </div>
+  </div>
+</section>
+
+<!-- Build section -->
+<section id="build" class="border-b border-border">
+  <div class="mx-auto max-w-6xl px-5 py-16 sm:px-8 sm:py-24">
+    <p class="font-mono text-[11px] text-signal">09 · DATABASE BUILD</p>
+    <h2 class="mt-4 max-w-2xl text-3xl font-semibold text-ink sm:text-4xl">Build from Source</h2>
+
+    <div class="mt-10 grid gap-px border border-border bg-border sm:grid-cols-2">
+      <!-- Python build -->
+      <article class="flex flex-col bg-surface p-5 sm:p-6">
+        <h3 class="font-mono text-[11px] tracking-[0.12em] text-ink">PYTHON · LANCEDB</h3>
+        <div class="mt-4 overflow-x-auto border border-border bg-surface-2 p-3">
+          <pre class="!m-0 !bg-transparent !p-0 font-mono text-[11px] leading-relaxed text-slate"><code>cd python
+uv sync
+uv run python dbcreate.py \
+  --input-file ../data/dotnet-patterns.jsonl \
+  --db-path data/lancedb \
+  --table-name dotnet_patterns
+# repeat for python_patterns, typescript_patterns</code></pre>
+        </div>
+      </article>
+      <!-- .NET build -->
+      <article class="flex flex-col bg-surface p-5 sm:p-6">
+        <h3 class="font-mono text-[11px] tracking-[0.12em] text-ink">.NET · SQLITE</h3>
+        <div class="mt-4 overflow-x-auto border border-border bg-surface-2 p-3">
+          <pre class="!m-0 !bg-transparent !p-0 font-mono text-[11px] leading-relaxed text-slate"><code>cd dotnet
+dotnet restore
+dotnet publish -c Release
+
+foreach ($lang in @('dotnet','python','typescript')) {
+    &amp; ./publish/dbcreate/FewShot.DbCreate.exe \
+        --input-file ../data/$lang-patterns.jsonl \
+        --db-path ../data/db/$lang.db \
+        --table-name $lang_patterns
+}</code></pre>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<footer class="border-t border-border">
+  <div class="mx-auto max-w-6xl px-5 py-8 sm:px-8">
+    <div class="flex items-center justify-between gap-4">
+      <p class="font-mono text-[10px] text-muted">FewShot MCP · Reference patterns for autonomous coding agents</p>
+      <p class="font-mono text-[10px] text-muted">© 2026 coe-artificial</p>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>

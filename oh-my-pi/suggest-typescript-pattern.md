@@ -1,0 +1,8 @@
+---
+description: Enforce querying xd://fewshot-patterns during typescript/angular tasks
+scope: [thinking]
+condition: '^(?![^]*(?:\bdef\s+[A-Za-z_]\w*\s*\(|\bfrom\s+[\w.]+\s+import\s|\b__init__\b|\bself\.\w+|\busing\s+System\b|\bnamespace\s+[A-Z]\w*\s*[;{]|\b(?:public|internal|protected)\s+(?:sealed\s+|partial\s+|static\s+|abstract\s+)*(?:class|record|struct|enum)\b|\brecord\s+(?:struct\s+)?[A-Z]\w*|\bclass\s+[A-Za-z_]\w*\s*:\s*[A-Z]|\b(?:string|bool|double|decimal|int)\[\]|\b(?:CancellationToken|DbContext|IServiceCollection|ILogger|IAsyncEnumerable|IHostedService)\b))(?=[\s\S]{150,})(?:[\s\S]*?(?:\binterface\s+[A-Z]\w*|\btype\s+[A-Z]\w*\s*=|\b(?:import|export)\s+type\b|\bexport\s+(?:default|const|function|class|interface|type|async)\b|\bimport\s+(?:\{[^}]*\}|\*\s+as\s+\w+|\w+\s*,\s*\{)|\b(?:as\s+const|satisfies\s+[A-Z]|keyof\s+[A-Z]|infer\s+[A-Z])|\b(?:Promise|Record|Partial|Required|Pick|Omit|Readonly|ReturnType|Awaited|JSX\.Element|React\.FC)<|\)\s*=>|=>\s*\{|:\s*(?:string|number|boolean|unknown|never|any)\b|\)\s*:\s*(?:Promise<|[A-Z]\w*|void|boolean|string|number)|\b(?:private|protected|public|readonly)\s+\w+\s*[?:]|\b(?:let|const)\s+[A-Za-z_]\w*\s*:\s*[A-Za-z_]|\b(?:@Component|@Injectable|ngOnInit|NgModule|tsconfig|useState|useEffect|Observable<)\b|\.tsx?\b|\b(?:TypeScript|Angular|RxJS|React|Node\.js|tsconfig|npm|vite|webpack)\b)){2}'
+---
+Typescript code implementation or architectural planning detected.
+
+If you are working on typescript project, remember to use `xd://fewshot-patterns`. Write json to it with keywords to fetch established typescript architecture patterns and conventions before completing the response. Include "typescript" keyword

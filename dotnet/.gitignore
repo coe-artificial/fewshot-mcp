@@ -1,0 +1,12 @@
+# .NET build outputs
+[Bb]in/
+[Oo]bj/
+*.user
+*.userosscache
+*.suo
+*.userprefs
+publish/
+data/lancedb/
+
+# LanceDB generated store (from ingest)
+data/
