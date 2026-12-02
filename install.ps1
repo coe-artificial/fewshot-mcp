@@ -85,7 +85,7 @@ $DotnetDir   = Join-Path $ScriptRoot 'dotnet'
 $PythonDir   = Join-Path $ScriptRoot 'python'
 $OmPiDir     = Join-Path $ScriptRoot 'oh-my-pi'
 $DataDir     = Join-Path $ScriptRoot 'data'
-$DatasetFiles = @('dotnet-patterns.jsonl', 'typescript-patterns.jsonl', 'python-patterns.jsonl')
+$DatasetFiles = @('dotnet-patterns.jsonl', 'typescript-patterns.jsonl', 'python-patterns.jsonl', 'rust-patterns.jsonl')
 
 # ---------------------------------------------------------------------------
 # 1. Select runtime
@@ -366,6 +366,7 @@ Write-Step "Building databases"
 $languages = @(
     [pscustomobject]@{ Lang = 'dotnet';    CsharpSrc = Join-Path $DataDir 'dotnet-patterns.jsonl'      },
     [pscustomobject]@{ Lang = 'python';    CsharpSrc = Join-Path $DataDir 'python-patterns.jsonl'       },
+    [pscustomobject]@{ Lang = 'rust';      CsharpSrc = Join-Path $DataDir 'rust-patterns.jsonl'        },
     [pscustomobject]@{ Lang = 'typescript';CsharpSrc = Join-Path $DataDir 'typescript-patterns.jsonl'   }
 )
 

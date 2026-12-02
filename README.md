@@ -13,7 +13,7 @@ Two implementations are maintained in separate sub-projects:
 
 ## Multi-language routing
 
-Both tools currently support **three languages**: `.net`, `python`, and
+Both tools currently support **four languages**: `.net`, `python`, `rust`, and
 `typescript`. Each query selects its knowledge base from the optional
 `language` argument when it carries a supported value, otherwise from exactly
 **one** language identifier among the `keywords`. Clients may use either form;
@@ -24,14 +24,15 @@ Both tools currently support **three languages**: `.net`, `python`, and
 {"keywords": ["python", "asyncio", "await"]}               // keyword token
 ```
 
-The `language` value also accepts the common spellings `C#`, `.NET`, `py`, and
-`ts`. An unrecognized value (e.g. `java`, `rust`) is not an error: the server
-falls back to the keyword scan, exactly as if the argument had been omitted.
+The `language` value also accepts the common spellings `C#`, `.NET`, `py`, `ts`,
+and `rs`. An unrecognized value (e.g. `java`) is not an error: the server falls
+back to the keyword scan, exactly as if the argument had been omitted.
 
 | Language     | LanceDB table (Python) | SQLite database (.NET) |
 |--------------|------------------------|------------------------|
 | `.net`       | `dotnet_patterns`      | `dotnet.db`            |
 | `python`     | `python_patterns`      | `python.db`            |
+| `rust`       | `rust_patterns`        | `rust.db`              |
 | `typescript` | `typescript_patterns`  | `typescript.db`        |
 
 The routing token is stripped from the BM25 query so it does not dilute
