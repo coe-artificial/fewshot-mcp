@@ -46,7 +46,7 @@ LANGUAGE_ALIASES: dict[str, str] = {
     "python3": "python",
     "rust": "rust",
     "rs": "rust",
-    "angular": "angular",
+    
     "typescript": "typescript",
     "ts": "typescript",
 }
@@ -56,7 +56,7 @@ LABELS: dict[str, str] = {
     "dotnet": "C#/.NET 10",
     "python": "Python",
     "rust": "Rust",
-    "angular": "Angular",
+    
     "typescript": "TypeScript",
 }
 

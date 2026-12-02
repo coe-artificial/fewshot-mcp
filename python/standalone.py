@@ -4,7 +4,7 @@ Reads technical keywords from arguments (positional, -k/--keywords, or a
 --json payload holding the tool arguments), routes the query to a language's
 knowledge base -- the LanceDB table `{language}_patterns` -- from the payload's
 `language` value when supported, else from a language identifier token
-(dotnet, python, rust, angular, or typescript) among the keywords, queries that
+(dotnet, python, rust, or typescript) among the keywords, queries that
 table using Tantivy full-text search, and prints matching reference patterns to
 standard output. With neither, dotnet is the default. See the shared
 `languages` module for the routing rules.
@@ -73,7 +73,7 @@ def get_dotnet_patterns(
             ["asyncio", "await"] or ["trytohexstring", "span"]. A language
             identifier token is dropped from the search query.
         language: Optional knowledge base selector -- "dotnet", "python",
-            "rust", "angular", or "typescript", plus common spellings such as
+            "rust", or "typescript", plus common spellings such as
             "C#", ".NET", "py", "ts", "rs". Wins over a language identifier in
             ``keywords``; when omitted or unrecognized the language is read from
             the keywords and defaults to dotnet.

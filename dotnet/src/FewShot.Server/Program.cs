@@ -42,7 +42,7 @@ internal static class Program
             {
                 await Console.Error.WriteLineAsync(
                     "Usage: FewShot.Server [-b|--data-dir <dir>] [-d|--db-path <path>] [-t|--table-name <name>]\n" +
-                    "  -b, --data-dir <dir>     Directory of per-language databases dotnet.db/python.db/rust.db/angular.db/typescript.db (default: the executable's directory).\n" +
+                    "  -b, --data-dir <dir>     Directory of per-language databases dotnet.db/python.db/rust.db/typescript.db (default: the executable's directory).\n" +
                     "  -d, --db-path <path>     Serve a single database file instead of routing queries by the language token.\n" +
                     "  -t, --table-name <name>  FTS5 table name (default: dotnet_patterns; used with -d).\n" +
                     "Without -d, each query routes to {language}.db / {language}_patterns by the language token in its keywords.").ConfigureAwait(false);

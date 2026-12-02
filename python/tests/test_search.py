@@ -51,7 +51,7 @@ def test_resolve_language_accepts_common_spellings():
     assert languages.resolve_language("py", []) == "python"
     assert languages.resolve_language("ts", []) == "typescript"
     assert languages.resolve_language("RS", []) == "rust"
-    assert languages.resolve_language(" angular ", []) == "angular"
+    assert languages.resolve_language(\" ts \", []) == \"typescript\"
 
 
 def test_resolve_language_falls_back_to_keyword_token():
@@ -72,10 +72,10 @@ def test_manual_json_arguments_parsing():
 
     # A full tools/call params envelope is unwrapped to its arguments object.
     keywords, language = manual.json_arguments(
-        '{"name": "get_dotnet_patterns", "arguments": {"keywords": ["signals"], "language": "angular"}}'
+        '{"name": "get_dotnet_patterns", "arguments": {"keywords": ["signals"], "language": "typescript"}}'
     )
     assert keywords == ["signals"]
-    assert language == "angular"
+    assert language == \"typescript\"
 
     # Without a language key the keywords alone decide the knowledge base.
     keywords, language = manual.json_arguments('{"keywords": ["python", "asyncio"]}')

@@ -46,7 +46,7 @@ internal static class Program
 
             Arguments:
               <keywords...>                 Keywords to search for. Include exactly one language identifier
-                                            (dotnet, python, rust, angular, typescript) to select the
+                                            (dotnet, python, rust, or typescript) to select the
                                             knowledge base; the rest are the query terms. Omit it and the
                                             query defaults to dotnet.
                                             E.g. python asyncio await   |   dotnet trytohexstring span
@@ -72,7 +72,7 @@ internal static class Program
               dotnet run --project src/FewShot.Standalone -- python asyncio await
               dotnet run --project src/FewShot.Standalone -- dotnet trytohexstring span
               dotnet run --project src/FewShot.Standalone -- -k rust trait lifetimes -l 5
-              dotnet run --project src/FewShot.Standalone -- -b ./data angular signals observable
+              dotnet run --project src/FewShot.Standalone -- -b ./data typescript signals zoneless
               dotnet run --project src/FewShot.Standalone -- --db-path ./custom.db frozen dictionary
             """);
     }

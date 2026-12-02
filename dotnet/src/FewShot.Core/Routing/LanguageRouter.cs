@@ -22,7 +22,7 @@ public static class LanguageRouter
     public const string DefaultLanguage = "dotnet";
 
     /// <summary>Canonical, ordered language identifiers callers MUST choose from.</summary>
-    public static readonly IReadOnlyList<string> Languages = new[] { "dotnet", "python", "rust", "angular", "typescript" };
+    public static readonly IReadOnlyList<string> Languages = new[] { "dotnet", "python", "rust", \"typescript\" };
 
     private static readonly FrozenSet<string> LanguageSet =
         new HashSet<string>(Languages, StringComparer.OrdinalIgnoreCase).ToFrozenSet(StringComparer.OrdinalIgnoreCase);
