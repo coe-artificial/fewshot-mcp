@@ -6,7 +6,7 @@ output is reserved for MCP JSON-RPC; all logging goes to stderr.
 Requests are routed to one knowledge base -- a LanceDB table named
 `{language}_patterns` -- by the optional `language` argument when it is
 supplied, or else by a language identifier token (dotnet, python, rust,
-angular, or typescript) among the keywords; with neither, dotnet is the
+typescript, or typescript) among the keywords; with neither, dotnet is the
 default. See the shared `languages` module for the routing rules.
 
 Note: the routed LanceDB table must already exist (see `dbcreate.py`) at first
@@ -36,12 +36,12 @@ DB_PATH = "./data/lancedb"
 
 # Init-level directive: returned in the MCP `initialize` response so the agent
 # sees, before anything else, that it MUST consult this tool continuously.
-INSTRUCTIONS = """You are connected to the dotnet-in-context-learning server, a retrieval-augmented memory of production-grade few-shot reference patterns across C# / .NET 10, Python, Rust, Angular, and TypeScript.
+INSTRUCTIONS = """You are connected to the dotnet-in-context-learning server, a retrieval-augmented memory of production-grade few-shot reference patterns across C# / .NET 10, Python, Rust, and TypeScript.
 
 MANDATORY USAGE PROTOCOL - follow at EVERY step:
 1. CALL get_dotnet_patterns before planning, before writing, and before finalizing any code. Do this once per distinct reasoning/planning/coding step, not once per conversation.
 2. CALL get_dotnet_patterns multiple times during reasoning/planning/coding if the step's technical core changes (e.g. new APIs, new library types, new language features, new performance patterns). Each call returns authoritative reference patterns to fold into your plan and code.
-3. SELECT THE KNOWLEDGE BASE with the optional `language` argument (preferred) or, failing that, with exactly ONE language identifier among the keywords - one of dotnet, python, rust, angular, or typescript. When `language` is present it wins; when both are absent the query defaults to dotnet. Then choose the remaining keywords for the step's technical core: relevant library types and APIs, language features, innovations, and concepts (e.g. keywords ["trytohexstring", "span", "utf8"] with language "dotnet", ["asyncio", "await"] with language "python", ["signals"] with language "angular"). Pass keywords as a list of terms; a language identifier in the list is dropped from the search query.
+3. SELECT THE KNOWLEDGE BASE with the optional `language` argument (preferred) or, failing that, with exactly ONE language identifier among the keywords - one of dotnet, python, rust, typescript, or typescript. When `language` is present it wins; when both are absent the query defaults to dotnet. Then choose the remaining keywords for the step's technical core: relevant library types and APIs, language features, innovations, and concepts (e.g. keywords ["trytohexstring", "span", "utf8"] with language "dotnet", ["asyncio", "await"] with language "python", ["signals"] with language "typescript"). Pass keywords as a list of terms; a language identifier in the list is dropped from the search query.
 4. Fold every returned reference pattern into the step's plan and into the final code. Prefer the returned pattern's structure over ungrounded guesses when it matches the step.
 5. When a step returns "No matching ... patterns found", proceed with standard language knowledge but record that no reference pattern was found for that step's keywords.
 
@@ -88,7 +88,7 @@ def _fallback(language: str, keywords: list[str]) -> str:
 
 
 @mcp.tool(
-    description="Use this tool at EVERY reasoning, planning, and coding step involving dotnet (C#/.NET 10), python, rust, angular, or typescript: call it before writing any code, before finalizing a plan, and to validate each implementation choice. Select the knowledge base with the optional `language` argument (dotnet|python|rust|angular|typescript, or a common spelling such as C#, .NET, ts); when `language` is omitted the server looks for exactly one of those identifiers among the keywords, and defaults to dotnet when neither is present. It injects ready-to-use reference patterns into working memory so code follows known-good idioms (library APIs, language innovations, performance patterns) instead of guesses.",
+    description="Use this tool at EVERY reasoning, planning, and coding step involving dotnet (C#/.NET 10), python, rust, typescript, or typescript: call it before writing any code, before finalizing a plan, and to validate each implementation choice. Select the knowledge base with the optional `language` argument (dotnet|python|rust|typescript|typescript, or a common spelling such as C#, .NET, ts); when `language` is omitted the server looks for exactly one of those identifiers among the keywords, and defaults to dotnet when neither is present. It injects ready-to-use reference patterns into working memory so code follows known-good idioms (library APIs, language innovations, performance patterns) instead of guesses.",
     title="Multi-language reference pattern lookup",
     annotations=ToolAnnotations(
         readOnlyHint=True,  # pure retrieval, never mutates state
@@ -102,7 +102,7 @@ def get_dotnet_patterns(
     """Retrieve production-grade multi-language few-shot reference patterns by keyword.
 
     Use this tool at EVERY reasoning, planning, and coding step involving
-    dotnet (C#/.NET 10), python, rust, angular, or typescript: call it before
+    dotnet (C#/.NET 10), python, rust, typescript, or typescript: call it before
     writing any code, before finalizing a plan, and to validate each
     implementation choice. It injects ready-to-use reference patterns into
     working memory so code follows known-good idioms for the routed language
@@ -113,7 +113,7 @@ def get_dotnet_patterns(
             ["trytohexstring", "span"] or ["asyncio", "await"]. A language
             identifier in the list is dropped from the search query.
         language: Optional knowledge base selector: one of "dotnet", "python",
-            "rust", "angular", or "typescript" (common spellings such as "C#",
+            "rust", "typescript", or "typescript" (common spellings such as "C#",
             ".NET", "py", "ts", "rs" are accepted). When supplied and
             recognized it wins over any language identifier in ``keywords``;
             when omitted or unrecognized the language is read from the keywords

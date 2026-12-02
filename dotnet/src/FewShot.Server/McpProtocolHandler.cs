@@ -181,7 +181,7 @@ public sealed class McpProtocolHandler
                     {
                         ["type"] = "string",
                         ["enum"] = BuildLanguageEnum(),
-                        ["description"] = "Optional knowledge base selector: dotnet, python, rust, angular, or typescript (common spellings such as C#, .NET, py, ts, rs are accepted). When supplied and recognized it wins over any language identifier in keywords; when omitted or unrecognized the language is read from the keywords, defaulting to dotnet."
+                        ["description"] = "Optional knowledge base selector: dotnet, python, rust, or typescript (common spellings such as C#, .NET, py, ts, rs are accepted). When supplied and recognized it wins over any language identifier in keywords; when omitted or unrecognized the language is read from the keywords, defaulting to dotnet."
                     }
                 },
                 ["required"] = new JsonArray { "keywords" }

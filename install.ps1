@@ -687,7 +687,7 @@ const factory: CustomToolFactory = pi => ({
 	name: 'fewshot-patterns',
 	label: 'Fetch fewshot patterns',
 	description:
-		'Use this tool at EVERY reasoning, planning, and coding step: call it before writing any code, before finalizing a plan, and to validate each implementation choice. It injects compile-ready reference patterns (BCL APIs, language innovations, performance patterns) instead of guesses. Select the language database with the optional \`language\` argument (dotnet, python, rust, angular, or typescript; common spellings such as C#, .NET, py, ts, rs are accepted); when \`language\` is omitted the server uses a language token from the keywords, and defaults to dotnet when neither is present. The remaining keywords are the query, e.g. keywords ["HybridCache","stampede"] with language "dotnet", or keywords ["asyncio","await"] with language "python".',
+		'Use this tool at EVERY reasoning, planning, and coding step: call it before writing any code, before finalizing a plan, and to validate each implementation choice. It injects compile-ready reference patterns (BCL APIs, language innovations, performance patterns) instead of guesses. Select the language database with the optional \`language\` argument (dotnet, python, rust, or typescript; common spellings such as C#, .NET, py, ts, rs are accepted); when \`language\` is omitted the server uses a language token from the keywords, and defaults to dotnet when neither is present. The remaining keywords are the query, e.g. keywords ["HybridCache","stampede"] with language "dotnet", or keywords ["asyncio","await"] with language "python".',
 	parameters: pi.zod.object({
 		keywords: pi.zod.array(pi.zod.string()),
 		language: pi.zod.string().optional(),

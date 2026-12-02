@@ -50,7 +50,7 @@ public sealed class RoutingTests : IAsyncDisposable
     [InlineData(new[] { "dotnet", "span" }, "dotnet")]
     [InlineData(new[] { "python", "asyncio", "await" }, "python")]
     [InlineData(new[] { "rust" }, "rust")]
-    [InlineData(new[] { "angular", "signals" }, "angular")]
+    [InlineData(new[] { "typescript", "signals" }, "typescript")]
     [InlineData(new[] { "typescript", "signals" }, "typescript")]
     [InlineData(new[] { "span", "hex" }, "dotnet")]
     [InlineData(new[] { "c#-rust-async" }, "rust")]
@@ -91,7 +91,7 @@ public sealed class RoutingTests : IAsyncDisposable
     [InlineData("py", "python")]
     [InlineData("RS", "rust")]
     [InlineData("ts", "typescript")]
-    [InlineData(" angular ", "angular")]
+    [InlineData(" ts ", "typescript")]
     public void Resolve_AcceptsCommonSpellingsOfTheLanguage(string value, string expected)
     {
         Assert.Equal(expected, LanguageRouter.Resolve(value, ["span"]));

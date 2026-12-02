@@ -103,13 +103,13 @@ public sealed class StandaloneTests : IDisposable
     [Fact]
     public void TryParse_JsonPayloadWithParamsEnvelope_IsUnwrapped()
     {
-        string[] args = ["--json", """{"name":"get_dotnet_patterns","arguments":{"keywords":["signals"],"language":"angular"}}"""];
+        string[] args = ["--json", """{"name":"get_dotnet_patterns","arguments":{"keywords":["signals"],"language":"typescript"}}"""];
         bool ok = StandaloneOptions.TryParse(args, out var options, out _, out _);
 
         Assert.True(ok);
         Assert.NotNull(options);
-        Assert.Equal("angular", options.Language);
-        Assert.Equal("angular_patterns", options.TableName);
+        Assert.Equal("typescript", options.Language);
+        Assert.Equal("typescript_patterns", options.TableName);
         Assert.Equal(new[] { "signals" }, options.Keywords);
     }
 
