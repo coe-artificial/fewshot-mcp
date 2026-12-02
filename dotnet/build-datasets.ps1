@@ -85,6 +85,7 @@ if (-not $uv) {
 $languages = @(
     [pscustomobject]@{ Language = 'dotnet';    Source = Join-Path $DatasetsRoot 'dotnet-dataset/dotnet10_dataset.jsonl' },
     [pscustomobject]@{ Language = 'python';    Source = Join-Path $DatasetsRoot 'python-dataset/python314_dataset.jsonl' },
+    [pscustomobject]@{ Language = 'rust';      Source = Join-Path $DatasetsRoot 'rust-dataset/rust_dataset.jsonl' },
     [pscustomobject]@{ Language = 'typescript';Source = Join-Path $DatasetsRoot 'typescript-dataset/typescript_dataset.jsonl' }
 )
 
@@ -247,6 +248,7 @@ foreach ($lang in $languages) {
     if (Test-Path $manualExe) {
         $sample = if ($lang.Language -eq 'dotnet') { 'dotnet trytohexstring span' }
                    elseif ($lang.Language -eq 'python') { 'python asyncio await' }
+                   elseif ($lang.Language -eq 'rust') { 'rust trait lifetimes' }
                    else { 'typescript signals zoneless' }
         $query = Invoke-CommandChecked -block { & $manualExe @($sample) } `
             -description "querying $($lang.Language) via the published manual tool"
