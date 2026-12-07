@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-    Full installation script for FewShotMCP — .NET or Python, MCP or oh-my-pi.
+    Full installation script for FewShotMCP -- .NET or Python, MCP or oh-my-pi.
 
 .DESCRIPTION
     Interactive workflow:
@@ -44,11 +44,11 @@ function Write-Step([string]$title) {
 }
 
 function Write-Success([string]$text) {
-    Write-Host "  ✔ $text" -ForegroundColor Green
+    Write-Host "  [ok] $text" -ForegroundColor Green
 }
 
 function Write-Warn([string]$text) {
-    Write-Host "  ⚠ $text" -ForegroundColor Yellow
+    Write-Host "  [warn] $text" -ForegroundColor Yellow
 }
 
 function Write-Info([string]$text) {
@@ -144,7 +144,7 @@ if ($Runtime -eq 'net') {
             Write-Host "  Running: powershell -ExecutionPolicy ByPass -c `"irm https://builds.dotnet.microsoft.com/dotnet/scripts/v1/dotnet-install.ps1 | iex`""
             try {
                 powershell -ExecutionPolicy ByPass -c "irm https://builds.dotnet.microsoft.com/dotnet/scripts/v1/dotnet-install.ps1 | iex"
-                # Re-check PATH — dotnet-install can add to PATH for the current session
+                # Re-check PATH -- dotnet-install can add to PATH for the current session
                 # but we need the new location. Try to find it.
                 $env:Path = [Environment]::GetEnvironmentVariable('Path', 'User') + ';' +
                             [Environment]::GetEnvironmentVariable('Path', 'Machine') + ';' +
@@ -293,7 +293,7 @@ else {
 # 4. Build selected runtime
 # ---------------------------------------------------------------------------
 if ($Runtime -eq 'net') {
-    # Step 4a — .NET publish
+    # Step 4a -- .NET publish
     Write-Step "Building .NET"
 
     $PublishDir = Join-Path $DotnetDir 'publish'
@@ -304,7 +304,7 @@ if ($Runtime -eq 'net') {
     $ServerExe   = Join-Path $PublishDir 'server/FewShot.Server.exe'
 
     if ((Test-Path $ManualExe) -and (Test-Path $DbCreateExe) -and (Test-Path $ServerExe)) {
-        Write-Success "Already published — skipping dotnet build/publish."
+        Write-Success "Already published -- skipping dotnet build/publish."
     }
     else {
         Write-Host "  Publishing .NET apps to '$PublishDir'..." -ForegroundColor DarkCyan
@@ -332,7 +332,7 @@ if ($Runtime -eq 'net') {
     }
 }
 else {
-    # Step 4b — Python uv venv
+    # Step 4b -- Python uv venv
     Write-Step "Setting up Python environment"
 
     $PyVenvDir = Join-Path $PythonDir '.venv'
@@ -487,8 +487,8 @@ else {
     Write-Step "Select Installation Mode"
     Write-Host "  How would you like to install FewShotMCP?"
     Write-Host ""
-    Write-Host "    1) MCP — Register as an MCP server (JSON-RPC over stdio)"
-    Write-Host "    2) oh-my-pi — Full oh-my-pi integration (wrapper + rules)"
+    Write-Host "    1) MCP -- Register as an MCP server (JSON-RPC over stdio)"
+    Write-Host "    2) oh-my-pi -- Full oh-my-pi integration (wrapper + rules)"
     Write-Host ""
     $choice = Read-Host "Enter 1 or 2"
     if ($choice -eq '1') { $InstallMode = 'mcp' }
@@ -514,7 +514,7 @@ if ($InstallMode -eq 'mcp') {
 
         # Copy DBs into the server publish dir if not already there
         foreach ($lang in $languages) {
-            $srcDb = Join-Path $DataDir 'db' "$($lang.Lang).db"
+            $srcDb = Join-Path (Join-Path $DataDir 'db') "$($lang.Lang).db"
             if (Test-Path $srcDb) {
                 Copy-Item -Path $srcDb -Destination (Join-Path $DotnetDir 'publish/server') -Force -ErrorAction SilentlyContinue
             }
@@ -586,7 +586,7 @@ if ($InstallMode -eq 'ohmypi') {
 
         # Copy DBs into target folder
         foreach ($lang in $languages) {
-            $srcDb = Join-Path $DataDir 'db' "$($lang.Lang).db"
+            $srcDb = Join-Path (Join-Path $DataDir 'db') "$($lang.Lang).db"
             if (Test-Path $srcDb) {
                 Copy-Item -Path $srcDb -Destination $StandaloneTargetDir -Force
             }
